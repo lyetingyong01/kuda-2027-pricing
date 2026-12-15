@@ -1,14 +1,6 @@
 {
   "framework": null,
   "outputDirectory": "public",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{"type": "host", "value": "www.yongwarehouse.com"}],
-      "destination": "https://yongwarehouse.com/:path*",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -30,4 +30,4 @@ python3 tests/browser.py http://127.0.0.1:3000/ --artifacts ../qa
 
 ## 发布
 
-使用 Vercel 项目 `kuda-2027-pricing`，框架为 Other，静态输出目录为 `public`。根目录的 `vercel.json` 声明安全响应头和 www 到主域名的永久重定向。部署后可将浏览器用例的 URL 换为生产网址再次验证。
+使用 Vercel 项目 `kuda-2027-pricing`，框架为 Other，静态输出目录为 `public`。根目录的 `vercel.json` 声明安全响应头。主域名和 www 的跳转由 Vercel 项目域名设置管理，避免应用层和域名层双向跳转。部署后可将浏览器用例的 URL 换为生产网址再次验证。
