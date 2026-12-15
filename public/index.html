@@ -62,7 +62,7 @@
       <section aria-labelledby="dispatch-title">
         <div class="section-heading">
           <h2 id="dispatch-title"><svg><use href="#box"/></svg>出库综合收费</h2>
-          <div class="rate-caption"><span><span class="currency-unit">RM</span> / 包裹</span><a href="#calculator">去计费<svg><use href="#down"/></svg></a></div>
+          <div class="rate-caption"><span><span class="currency-unit">RM</span> / 包裹</span><button id="download-rates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>下载收费表</button><a href="#calculator">去计费<svg><use href="#down"/></svg></a></div>
         </div>
         <div class="table-frame"><table class="rate-table" aria-labelledby="dispatch-title">
           <thead id="weights"></thead><tbody id="packs"></tbody>
@@ -138,5 +138,12 @@
   </footer>
   <div id="toast" role="status"></div>
   <dialog id="manual-copy"><h3>请手动复制报价明细</h3><textarea readonly aria-label="报价明细"></textarea><form method="dialog"><button>关闭</button></form></dialog>
+  <dialog id="formats" aria-labelledby="format-title">
+    <h3 id="format-title">下载收费表</h3>
+    <p id="export-info"></p>
+    <button data-save="pdf">下载 PDF 文档</button>
+    <button data-save="png">下载 PNG 图片</button>
+    <button id="cancel-save">取消</button>
+  </dialog>
 </body>
 </html>

@@ -451,3 +451,31 @@ document.addEventListener('visibilitychange', () => {
 
 reset();
 recheckPrices();
+
+const formats = $('formats');
+$('download-rates').onclick = () => {
+  if (!ready) return;
+  $('export-info').textContent = (useCNY ? '人民币参考价 · 1 MYR = ' + exchangeRate + ' CNY' : '马币 MYR') +
+    '，包含出库、仓储、增值服务和计费说明。';
+  formats.showModal();
+};
+$('cancel-save').onclick = () => formats.close();
+for (const button of formats.querySelectorAll('[data-save]')) {
+  button.onclick = async () => {
+    const format = button.dataset.save;
+    const buttons = formats.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    try {
+      const { saveSheet } = await import('./download.js');
+      if (!pending) await refreshPrices();
+      if (!ready || pending) throw Error();
+      if (!formats.open) return;
+      saveSheet(format, useCNY ? 'CNY' : 'MYR', exchangeRate, priceVersion);
+      formats.close();
+    } catch {
+      $('export-info').textContent = '未能下载，请检查网络后重试。';
+    } finally {
+      buttons.forEach(b => b.disabled = false);
+    }
+  };
+}
