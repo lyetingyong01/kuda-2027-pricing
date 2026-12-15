@@ -1,33 +1,42 @@
-// KUDA 2027 费率表。所有金额均以马币的分为单位，100 分 = RM1.00。
-export const WEIGHTS = [
-  { id: 'S', name: '小件', range: '≤100g', base: 60 },
-  { id: 'M', name: '中件', range: '>100g 至500g', base: 80 },
-  { id: 'L', name: '大件', range: '>500g 至2kg', base: 100 },
-];
+import { DEFAULT_CONFIG, validateConfig, weightRanges } from './config.js';
 
-// 气泡膜及气泡柱已含外层快递袋。每个包裹只收取一种包材费用。
-export const PACKS = [
-  { id: 'own', name: '自备包材', fee: 0 },
-  { id: 'bag', name: '快递袋', fee: 20 },
-  { id: 'wrap', name: '气泡膜', fee: 30 },
-  { id: 'column', name: '气泡柱', fee: 60 },
-  { id: 'box', name: '纸箱', fee: 120 },
-];
+// 所有金额均以马币的分为单位，100 分 = RM1.00。价目表与计算器读取同一套费率。
+export let WEIGHTS, PACKS, SERVICES, TIERS;
 
-export const SERVICES = [
-  { id: 'shelf', name: '商品上架', fee: 10 },
-  { id: 'returns', name: '普通退货处理', fee: 200 },
-  { id: 'label', name: '贴标／换标', fee: 15 },
-  { id: 'repack', name: '普通换包装／简单装盒', fee: 30 },
-  { id: 'pickup', name: '退仓自提', fee: 50 },
-];
+export function applyConfig(config) {
+  const c = validateConfig(config);
+  const ranges = weightRanges(c);
+  WEIGHTS = [
+    { id: 'S', name: '小件', range: ranges[0], base: c.baseS },
+    { id: 'M', name: '中件', range: ranges[1], base: c.baseM },
+    { id: 'L', name: '大件', range: ranges[2], base: c.baseL },
+  ];
+  // 气泡膜及气泡柱已含外层快递袋。每个包裹只收取一种包材费用。
+  PACKS = [
+    { id: 'own', name: '自备包材', fee: 0 },
+    { id: 'bag', name: '快递袋', fee: c.bag },
+    { id: 'wrap', name: '气泡膜', fee: c.wrap },
+    { id: 'column', name: '气泡柱', fee: c.column },
+    { id: 'box', name: '纸箱', fee: c.box },
+  ];
+  SERVICES = [
+    { id: 'shelf', name: '商品上架', fee: c.shelf },
+    { id: 'returns', name: '普通退货处理', fee: c.returns },
+    { id: 'label', name: '贴标／换标', fee: c.label },
+    { id: 'repack', name: '普通换包装／简单装盒', fee: c.repack },
+    { id: 'pickup', name: '退仓自提', fee: c.pickup },
+  ];
+  TIERS = [
+    { from: 1, to: c.freeDays, rate: 0 },
+    { from: c.freeDays + 1, to: c.end2, rate: c.rate2 },
+    { from: c.end2 + 1, to: c.end3, rate: c.rate3 },
+    { from: c.end3 + 1, to: Infinity, rate: c.rate4 },
+  ].filter(tier => tier.to >= tier.from);
+  return c;
+}
 
-export const TIERS = [
-  { from: 1, to: 30, rate: 0 },
-  { from: 31, to: 90, rate: 100 },
-  { from: 91, to: 180, rate: 200 },
-  { from: 181, to: Infinity, rate: 500 },
-];
+// 供独立计算和测试使用。客户页只在获取并校验线上配置后开始报价。
+applyConfig(DEFAULT_CONFIG);
 
 const MAX_INPUT = 999_999_999;
 
@@ -72,7 +81,7 @@ function storageCharge(volume, age, days) {
     const to = Math.min(tier.to, age + days);
     if (from > to) continue;
     const duration = to - from + 1;
-    cumulative += numerator * BigInt(duration * tier.rate);
+    cumulative += numerator * BigInt(duration) * BigInt(tier.rate);
     // 按累计值四舍五入到分，再取差额，使每段明细之和始终等于仓储合计。
     const rounded = safeCents(Number((cumulative + denominator / 2n) / denominator));
     breakdown.push({ from, to, days: duration, rate: tier.rate, subtotal: rounded - storage });

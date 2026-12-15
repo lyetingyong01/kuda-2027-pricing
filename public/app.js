@@ -1,8 +1,12 @@
-import { WEIGHTS, PACKS, SERVICES, TIERS, unitPrice, calculate, money, cnyMoney, validRate, CNY_REFERENCE } from './pricing.js';
+import { WEIGHTS, PACKS, SERVICES, TIERS, applyConfig, unitPrice, calculate, money, cnyMoney, validRate, CNY_REFERENCE } from './pricing.js';
+import { renderNotes, weightText } from './config.js';
 
 const $ = id => document.getElementById(id);
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const pageURL = new URL(location.href);
+let priceConfig;
+let priceVersion = -1;
+let ready = false;
 let useCNY = pageURL.searchParams.get('currency')?.toUpperCase() === 'CNY';
 let exchangeRate = CNY_REFERENCE.rate;
 const currencySymbol = () => useCNY ? '¥' : 'RM';
@@ -24,6 +28,27 @@ const illustrations = {
   column: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 4v16m5-16v16m5-16v16M3 6h18M3 18h18"/>',
   box: '<path d="m12 2 10 5-10 5L2 7l10-5ZM2 7v10l10 5 10-5V7M12 22V12M7 4.5l10 5V13"/>'
 };
+
+function showTerms(config) {
+  document.title = config.title + '与费用计算器｜KUDA 快马海外仓';
+  $('page-title').textContent = config.title;
+  $('announcement').hidden = !config.announcement;
+  $('announcement').textContent = config.announcement;
+  $('free-perk').hidden = !config.freeDays;
+  $('free-perk').querySelector('span').textContent = `首${config.freeDays}天免仓储费`;
+  $('weight-note').textContent = `超过 ${weightText(config.maxL)} 的包裹单独报价。`;
+  $('storage-note').textContent = config.freeDays
+    ? `按实际库龄分段计费，首 ${config.freeDays} 天免费。`
+    : '按实际库龄分段计费。';
+  const notes = renderNotes(config);
+  $('notes').replaceChildren(...notes.map(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+  document.querySelector('footer').hidden = !notes.length;
+}
+
 function showRates() {
   $('weights').innerHTML = '<tr><th scope="col">服务项目</th>' + WEIGHTS.map(w =>
     `<th scope="col">${w.id} ${w.name}<small>${w.range}</small></th>`).join('') + '</tr>';
@@ -87,6 +112,7 @@ function renumber() {
 const feeKeys = ['outbound','shelf','returns','other','storage'];
 let quoteText = '';
 function update() {
+  if (!ready) return;
   const nodes = [...document.querySelectorAll('.order')];
   const orders = nodes.map(node => ({
     weight: node.querySelector('.weight').value,
@@ -132,7 +158,8 @@ function update() {
 // 打印和剪贴板使用同一份明细，折叠状态不影响报价。
 function makeQuote(fees, services, volume, age, days) {
   const code = useCNY ? '人民币 CNY' : 'MYR';
-  const lines = [`KUDA 快马海外仓｜2027年费用预估（${code}）`];
+  const lines = [`KUDA 快马海外仓｜${priceConfig.title} · 费用预估（${code}）`];
+  if (priceConfig.announcement) lines.push(priceConfig.announcement);
   const print = $('print-quote');
   print.innerHTML = `<h2>费用预估明细（${code}）</h2>`;
   if (useCNY) {
@@ -180,9 +207,14 @@ function makeQuote(fees, services, volume, age, days) {
   }
   row('仓储费用合计', fees.storage);
   row('预计总费用', fees.total, true);
-  lines.push('', '出库综合价不包含上架、仓储及运输费用。超过2kg的包裹单独报价。',
-    '换包装及简单装盒仅含人工费，额外包材另计。', '本计算器仅供费用预估，最终以实际服务账单为准。');
+  const notes = renderNotes(priceConfig);
+  if (notes.length) lines.push('', '计费说明', ...notes);
   quoteText = lines.join('\n');
+  if ($('manual-copy').open) {
+    const textarea = $('manual-copy').querySelector('textarea');
+    textarea.value = quoteText;
+    textarea.select();
+  }
 }
 
 let toastTimer;
@@ -238,10 +270,12 @@ $('reset').addEventListener('click', () => {
   notify('已恢复默认示例');
 });
 $('copy').addEventListener('click', async () => {
+  if (!ready || !quoteText) return;
   const text = quoteText;
   try {
     await navigator.clipboard.writeText(text);
   } catch {
+    if (!ready || text !== quoteText) return;
     const dialog = $('manual-copy');
     const textarea = dialog.querySelector('textarea');
     textarea.value = text;
@@ -252,7 +286,9 @@ $('copy').addEventListener('click', async () => {
   }
   notify('已复制报价明细');
 });
-$('print').addEventListener('click', () => window.print());
+$('print').addEventListener('click', () => {
+  if (ready && quoteText) window.print();
+});
 // 手机端也能在费用明细旁直接切换币种和调整汇率。
 const summaryEditor = document.querySelector('.fx-editor').cloneNode(true);
 summaryEditor.querySelector('input').id = 'summary-rate';
@@ -261,6 +297,7 @@ $('summary-fx').append(summaryEditor);
 const rateInputs = [$('exchange-rate'), $('summary-rate')];
 
 function refreshCurrency(editing = null) {
+  if (!ready) return;
   $('currency-myr').setAttribute('aria-pressed', String(!useCNY));
   $('currency-cny').setAttribute('aria-pressed', String(useCNY));
   $('toggle-currency').querySelector('span').textContent = useCNY ? '切换为马币' : '切换为人民币';
@@ -323,5 +360,94 @@ for (const button of document.querySelectorAll('.fx-editor button')) {
   });
 }
 
+// 加载时不使用本地默认值报价。失联时暂停报价，保留所有客户输入供恢复后重算。
+function pausePricing(failed = false) {
+  ready = false;
+  quoteText = '';
+  $('copy').disabled = $('print').disabled = true;
+  $('print-quote').replaceChildren();
+  if ($('manual-copy').open) $('manual-copy').close();
+  document.body.dataset.pricing = failed ? 'error' : priceConfig ? 'checking' : 'loading';
+  $('price-message').textContent = failed
+    ? '暂时无法获取最新收费标准，已暂停报价。请检查网络后重试。'
+    : '正在获取最新收费标准…';
+  $('price-status').hidden = false;
+}
+
+let pending;
+let pollTimer;
+function cancelCheck() {
+  clearTimeout(pollTimer);
+  pending?.abort();
+  pending = null;
+}
+
+async function refreshPrices() {
+  if (pending || document.hidden) return;
+  clearTimeout(pollTimer);
+  if (!navigator.onLine) {
+    pausePricing(true);
+    return;
+  }
+  const request = new AbortController();
+  pending = request;
+  const timeout = setTimeout(() => request.abort(), 12000);
+  try {
+    const response = await fetch('/api/prices', {
+      cache: 'no-store', credentials: 'omit', signal: request.signal,
+    });
+    if (!response.ok) throw new Error('收费标准暂不可用');
+    const { version, config } = await response.json();
+    if (pending !== request) return;
+    if (!Number.isSafeInteger(version) || version < 0 || version < priceVersion) {
+      throw new Error('收费标准版本无效');
+    }
+    const next = applyConfig(config);
+    const changed = version !== priceVersion || JSON.stringify(next) !== JSON.stringify(priceConfig);
+    if (changed || !ready) {
+      const firstLoad = !priceConfig;
+      priceConfig = next;
+      priceVersion = version;
+      showTerms(priceConfig);
+      ready = true;
+      refreshCurrency(document.activeElement);
+      delete document.body.dataset.pricing;
+      $('price-status').hidden = true;
+      if (!firstLoad && changed) notify('收费标准已更新，已按新费率重新计算');
+    }
+  } catch {
+    if (pending === request) pausePricing(true);
+  } finally {
+    clearTimeout(timeout);
+    if (pending === request) {
+      pending = null;
+      if (!document.hidden) pollTimer = setTimeout(refreshPrices, 60000);
+    }
+  }
+}
+
+function recheckPrices() {
+  if (pending || document.hidden) return;
+  pausePricing();
+  refreshPrices();
+}
+
+$('retry-prices').addEventListener('click', event => {
+  event.preventDefault();
+  recheckPrices();
+});
+window.addEventListener('offline', () => {
+  cancelCheck();
+  pausePricing(true);
+});
+window.addEventListener('online', recheckPrices);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) recheckPrices();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelCheck();
+  else recheckPrices();
+});
+
 reset();
-refreshCurrency();
+recheckPrices();

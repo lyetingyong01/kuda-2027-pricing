@@ -1,0 +1,216 @@
+:root {
+  color-scheme: light;
+  --ink: #12294e;
+  --brand: #123e85;
+  --blue: #125ad7;
+  --text: #273b57;
+  --muted: #5f7087;
+  --line: #dce4ef;
+  --tint: #f0f5fc;
+  --padding: clamp(18px, 2vw, 28px);
+}
+* {box-sizing: border-box}
+[hidden],.symbols {display: none!important}
+body {
+  margin: 0; background: #f5f8fc; color: var(--text);
+  font: 15px/1.55 "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%;
+}
+h1,h2,h3,p,dl,dd,fieldset {margin: 0}
+h1,h2,h3 {color: var(--ink); line-height: 1.4}
+h1 {font-size: 27px}
+h2 {font-size: 18px}
+h3 {font-size: 16px}
+small,.hint,#version-info,#draft-state,.timestamp {font-weight: 400; font-size: 13px; color: var(--muted)}
+button,a,label,h2,.row,.brand,.actions,.toolbar,.masthead,#account,.dialog-actions,#login-heading {display:flex; align-items:center; gap:8px}
+.row,.toolbar {justify-content:space-between}
+svg {flex: none; width: 1.22em; height: 1.22em; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round}
+input,textarea,button {margin: 0; font: inherit; color: inherit}
+a,button {
+  font-size: 14px; border: 0; background: none; font-weight: 500; color: var(--blue); justify-content: center;
+  text-decoration: none; cursor: pointer; padding: 0; min-height: 40px; white-space: nowrap; touch-action: manipulation;
+}
+button:hover,a:hover {color: var(--brand)}
+button:disabled {opacity: .48; cursor: default}
+a:focus-visible,button:focus-visible {outline: 3px solid #94bbff; outline-offset: 2px}
+.primary,.secondary {font-weight: 600; min-height: 44px; padding: 0 19px; border-radius: 8px}
+.primary,.primary:hover {color: white; background: var(--blue)}
+.primary:hover:enabled {background: #0b4bbd}
+.secondary {background: white; color: #23436e; border: 1px solid #b6c7df}
+.secondary:hover:enabled {background: var(--tint)}
+input,textarea {
+  min-width: 0; width: 100%; border-radius: 7px; border: 1px solid #cbd6e5; padding: 10px 12px;
+  background: white; color: var(--ink); font-size: 16px; line-height: 1.45;
+}
+textarea {display: block; resize: vertical; line-height: 1.7}
+input:focus,textarea:focus {outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px #236ae51a}
+input[aria-invalid=true],textarea[aria-invalid=true] {border-color: #bd2f27}
+label {color: #384f6e; font-size: 14px; margin-bottom: 7px; flex-wrap: wrap}
+:disabled {cursor: default}
+.error {color: #a22620; font-size: 14px}
+.error:not(:empty) {margin-top: 12px}
+#form-error:not(:empty) {margin: 6px 0}
+.wrap {width: min(92%,1220px); margin-inline: auto}
+header {background: white; border-bottom: 1px solid var(--line)}
+.masthead {gap: 24px; padding: 19px 0}
+.brand {gap: 5px; color: #0d326e}
+.brand b,.brand strong {display: block; line-height: 1}
+.brand b {font-size: 28px; font-weight: 1000; font-style: italic; letter-spacing: -1.3px; transform: scaleX(1.06); -webkit-text-stroke: .45px}
+.brand strong {font-size: 14px; letter-spacing: 1.6px; margin-top: 4px}
+.page-name {padding: 4px 0 4px 24px; border-left: 1px solid #ccd7e6; font-size: 21px; font-weight: 700; color: var(--ink)}
+.masthead a {margin-left: auto}
+#account {gap: 24px}
+#account button {color: #425c7e}
+#account button:hover {color: var(--blue)}
+.card {background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 15px #1d417807; overflow: hidden}
+#sign-in {min-height: calc(100svh - 85px); display: grid; place-items: center; padding-block: 40px 12vh}
+#sign-in .card {width: min(100%,435px); box-shadow: 0 7px 28px #1d417812}
+#login-heading,#preview-heading {background: var(--brand) url('/warehouse.svg') no-repeat right 4% center / auto 80%; color: white}
+#login-heading {padding: 26px 30px; font-size: 22px; gap: 10px}
+#login-form {padding: 30px}
+#login-form label {font-size: 15px; font-weight: 500}
+.password-field,.numeric {position: relative}
+.password-field input {padding-right: 47px}
+#reveal {position: absolute; top: 0; bottom: 0; right: 0; width: 44px; color: var(--muted); font-size: 17px}
+#reveal[aria-pressed=true] {color: var(--blue)}
+#login {width: 100%; margin-top: 24px; font-size: 16px; min-height: 47px}
+#admin {padding-block: 28px 60px}
+.toolbar {margin-bottom: 22px}
+#version-info {margin-top: 6px}
+.actions {gap: 12px}
+.layout {display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: 24px; align-items: start}
+#feedback:not(:empty) {background: #e3f6ed; color: #056548; border-radius: 8px; padding: 11px 16px; font-size: 14px; margin-bottom: 18px}
+#feedback.error:not(:empty) {background: #fff1ec; color: #a22620}
+#feedback button {display: inline-flex; margin-left: 8px; min-height: 28px}
+#tabs {display: grid; grid-template-columns: 1.15fr .85fr 1fr 1fr; border-bottom: 1px solid var(--line); padding-inline: 12px}
+#tabs button {min-height: 58px; padding-inline: 6px; font-size: 15px; font-weight: 600; color: #516785; border-bottom: 3px solid transparent}
+#tabs button[aria-pressed=true] {color: var(--blue); border-bottom-color: var(--blue)}
+#tabs button:focus-visible {outline-offset: -4px}
+fieldset {border: 0; padding: var(--padding); min-width: 0}
+fieldset h2 {justify-content: space-between; margin-bottom: 14px}
+fieldset h2:not(:first-child) {padding-top: 22px; border-top: 1px solid var(--line); margin-top: 22px}
+.grid {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px}
+#pack-inputs,#storage-inputs,#service-inputs {grid-template-columns: repeat(2,minmax(0,1fr))}
+#storage-inputs>div:last-child {grid-column: 2}
+.numeric input {text-align: right; padding-left: 42px}
+.numeric span {position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); pointer-events: none}
+.numeric.suffix input {padding: 10px 35px 10px 9px}
+.numeric.suffix span {left: auto; right: 12px}
+.hint {line-height: 1.7; margin-top: 11px}
+#content label:not(:first-child),#password-form label {margin-top: 19px}
+#content label {font-weight: 600; font-size: 15px}
+.editor-foot {padding: 10px var(--padding); border-top: 1px solid var(--line); background: #fbfcff}
+#pending:not(:empty) {margin: 8px 0 12px}
+.preview-panel {position: sticky; top: 20px}
+#preview-heading {padding: 17px var(--padding); font-size: 18px}
+.preview-body {padding: var(--padding)}
+#preview-title {font-size: 21px; overflow-wrap: anywhere}
+#preview-announcement {white-space: pre-line; margin-top: 12px; color: var(--brand); background: #f1f6ff; border-radius: 7px; font-size: 14px; padding: 10px 12px; overflow-wrap: anywhere}
+.preview-body .row {margin: 20px 0 10px}
+.frame {border: 1px solid var(--line); border-radius: 9px; overflow: hidden}
+table {table-layout: fixed; width: 100%; border-collapse: collapse; text-align: right}
+td,th {font-size: 14px; font-weight: 500; padding: 11px 13px; overflow-wrap: anywhere}
+tr>:first-child {text-align: left; width: 29%}
+thead {background: var(--tint); color: #243f68}
+thead th,td {font-weight: 600}
+thead small {font-size: 11px; display: block; margin-top: 2px}
+tbody tr {border-top: 1px solid #e4eaf2}
+.edited {color: var(--blue); background: #f5f9ff}
+#preview-extra ul {padding-left: 20px; font-size: 14px; line-height: 1.85; overflow-wrap: anywhere}
+#preview-extra tr>:first-child {width: 64%}
+dialog {
+  border: 1px solid var(--line); border-radius: 14px; padding: var(--padding); background: white; color: var(--text);
+  box-shadow: 0 13px 44px #13274735; width: min(460px, 93vw); max-height: 90svh; overscroll-behavior: contain;
+}
+dialog::backdrop {background: #0d213f61}
+body:has(dialog[open]) {overflow: hidden}
+.dialog-actions {margin-top: 24px; justify-content: flex-end}
+#history-dialog {width: min(650px,93vw); padding-top: 0}
+.dialog-head {background: white; border-bottom: 1px solid var(--line); position: sticky; top: 0; padding-block: 12px}
+#close-history {width: 40px; font-size: 18px; color: var(--muted)}
+.version {padding-block: 20px}
+.version+.version {border-top: 1px solid var(--line)}
+.version:last-child {padding-bottom: 0}
+.version .secondary {min-height: 37px; padding: 0 12px; font-size: 13px}
+.version h3 span {font-size: 13px; color: var(--blue); margin-left: 10px}
+.version .timestamp {margin-top: 4px}
+.version .hint {margin-top: 4px}
+.version dl {margin-top: 12px}
+dl>div {display: grid; grid-template-columns: minmax(85px,32%) 1fr; gap: 12px; padding: 8px 0; font-size: 14px}
+dl>div+div {border-top: 1px dashed var(--line)}
+dt {color: var(--muted)}
+dd {display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; min-width: 0}
+dd span {white-space: pre-line; overflow-wrap: anywhere}
+dd span:first-child {color: var(--muted)}
+dd span:last-child {color: var(--brand); font-weight: 500}
+dd.stack {display: grid; gap: 3px; justify-content: start; text-align: left}
+#jump-preview {display: none}
+#tabs,#preview-panel {scroll-margin-top: 10px}
+#restore-message {margin: 14px 0}
+#restore-changes {max-height: 45svh; overflow-y: auto}
+@media (max-width: 1070px) {
+  .layout {gap: 16px}
+  .grid {gap: 12px}
+  :root {--padding: 18px}
+  td,th {padding-inline: 9px}
+}
+@media (max-width: 920px) {
+  .wrap {width: min(94%,700px)}
+  .layout {grid-template-columns: minmax(0,1fr)}
+  .masthead,#account {gap: 14px}
+  .page-name {font-size: 18px; padding-left: 14px}
+  .preview-panel {position: static}
+  #tabs button {min-height: 50px}
+}
+@media (max-width: 700px) {
+  :root {--padding: 16px}
+  .wrap {width: calc(100% - 28px)}
+  .masthead {padding: 13px 0; gap: 10px; flex-wrap: wrap}
+  .brand {gap: 3px}
+  .brand img {width: 40px; height: auto}
+  .brand b {font-size: 21px; letter-spacing: -1px}
+  .brand strong {font-size: 11px; letter-spacing: 1px; margin-top: 3px}
+  .page-name {padding: 4px 0 4px 10px; font-size: 16px}
+  .masthead a,#account button {font-size: 13px; gap: 5px; min-height: 34px}
+  #account {width: 100%; border-top: 1px solid var(--line); padding-top: 5px; margin-bottom: -6px; justify-content: flex-end; gap: 22px}
+  #login-form {padding: 23px}
+  #login-heading {font-size: 20px; padding: 22px; background-size: auto 70%}
+  #admin {padding: 19px 0 calc(90px + env(safe-area-inset-bottom))}
+  h1 {font-size: 22px}
+  h2 {font-size: 16px}
+  .toolbar {margin-bottom: 15px}
+  .actions {
+    position: fixed; z-index: 1; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--line);
+    padding: 11px 14px calc(11px + env(safe-area-inset-bottom)); box-shadow: 0 -5px 20px #1d417808;
+  }
+  #jump-preview {display: flex; min-width: 44px}
+  .actions .primary,.actions .secondary {padding-inline: 8px}
+  .actions .secondary {flex: 1}
+  fieldset input,fieldset textarea {scroll-margin-bottom: 96px}
+  .actions .primary {flex: 1.5}
+  #tabs {padding-inline: 4px}
+  #tabs button {font-size: 13px; padding-inline: 3px}
+  .grid {gap: 12px 8px}
+  label,.hint,small,#version-info,#draft-state {font-size: 12px}
+  .numeric input {padding-left: 31px; padding-right: 7px}
+  .numeric span {font-size: 12px; left: 6px}
+  .numeric.suffix input {padding-right: 24px}
+  .numeric.suffix span {right: 7px}
+  td,th {font-size: 13px; padding: 10px 6px}
+  thead small {font-size: 10px}
+  #preview-title {font-size: 19px}
+  #preview-heading {font-size: 16px; padding-block: 15px}
+  dialog {width: 94vw; max-width: 94vw}
+  .timestamp {font-size: 12px}
+  dl>div {grid-template-columns: minmax(78px,31%) 1fr; font-size: 13px; gap: 8px}
+}
+@media(max-width: 365px) {
+  .masthead {gap: 7px}
+  .page-name {font-size: 14px; padding-left: 7px}
+  .masthead a {font-size: 12px}
+  #login-heading,#preview-heading {background-size: 46% auto}
+  :root {--padding: 13px}
+  .numeric span {font-size: 11px}
+  .numeric input {padding-left: 28px}
+  td,th {font-size: 12px; padding-inline: 4px}
+}

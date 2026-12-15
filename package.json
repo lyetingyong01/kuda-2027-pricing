@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/pricing.mjs",
-    "start": "python3 -m http.server 3000 --directory public"
+    "test": "node --test tests/*.mjs",
+    "start": "node server/local.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
   }
 }

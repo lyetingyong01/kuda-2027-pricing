@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>价格管理后台｜KUDA 快马海外仓</title>
+  <link rel="icon" href="/horse.svg">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/><rect x="4" y="10" width="16" height="12" rx="3"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L9 15m1-10H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6m5-14 5 5-5 5m-6-5h11"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.6 7.5M12 7v5l3 2"/></symbol>
+    <symbol id="publish-icon" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap masthead">
+      <div class="brand"><img src="/horse.svg" alt="" width="56" height="46"><div><b>KUDA</b><strong>快马海外仓</strong></div></div>
+      <div class="page-name">价格管理后台</div>
+      <a href="/" target="_blank" rel="noopener">客户页面<svg aria-hidden="true"><use href="#external"/></svg></a>
+      <div id="account" hidden>
+        <button id="change-password"><svg aria-hidden="true"><use href="#lock"/></svg>修改密码</button>
+        <button id="logout"><svg aria-hidden="true"><use href="#exit"/></svg>退出登录</button>
+      </div>
+    </div>
+  </header>
+  <noscript>请启用 JavaScript 后登录。</noscript>
+  <main class="wrap">
+    <section id="sign-in" aria-labelledby="login-heading">
+      <div class="card">
+        <h1 id="login-heading"><svg aria-hidden="true"><use href="#lock"/></svg>管理员登录</h1>
+        <form id="login-form" method="post">
+          <label for="password">管理员密码</label>
+          <div class="password-field">
+            <input type="password" id="password" autocomplete="current-password" placeholder="请输入管理员密码" maxlength="128" required disabled>
+            <button type="button" id="reveal" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#eye"/></svg></button>
+          </div>
+          <p id="login-error" class="error" role="alert"></p>
+          <button id="login" class="primary" disabled>登录</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="admin" hidden aria-labelledby="settings">
+      <div class="toolbar">
+        <div>
+          <h1 id="settings">收费设置</h1>
+          <p id="version-info"></p>
+        </div>
+        <div class="actions">
+          <button id="jump-preview">预览</button>
+          <button class="secondary" id="history"><svg aria-hidden="true"><use href="#time"/></svg>历史版本</button>
+          <button class="primary" id="publish" disabled><svg aria-hidden="true"><use href="#publish-icon"/></svg><span>保存并发布</span></button>
+        </div>
+      </div>
+      <div id="feedback" role="status"></div>
+      <div class="layout">
+        <div class="card editor">
+          <nav id="tabs" aria-label="收费设置分类">
+            <button id="tab-outbound" aria-controls="outbound" aria-pressed="true">出库与包材</button>
+            <button id="tab-storage" aria-controls="storage" aria-pressed="false">仓储</button>
+            <button id="tab-services" aria-controls="services" aria-pressed="false">增值服务</button>
+            <button id="tab-content" aria-controls="content" aria-pressed="false">页面内容</button>
+          </nav>
+          <fieldset id="fields" aria-label="修改收费与页面内容">
+            <section id="outbound" aria-labelledby="tab-outbound">
+              <h2>基础出库费 <small>RM / 包裹</small></h2>
+              <div id="base-inputs" class="grid"></div>
+              <h2>包裹重量上限 <small>克（g）</small></h2>
+              <div id="weight-inputs" class="grid"></div>
+              <p class="hint">填写三个等级各自的最高重量。超过 L 大件上限的包裹单独报价。</p>
+              <h2>包材附加费 <small>RM / 包裹</small></h2>
+              <div id="pack-inputs" class="grid"></div>
+              <p class="hint">自备包材不加收费用。气泡膜与气泡柱已含外层快递袋。</p>
+            </section>
+            <section id="storage" aria-labelledby="tab-storage" hidden>
+              <h2>仓储免费期</h2>
+              <div id="free-input" class="grid"></div>
+              <h2>分段仓储收费 <small>RM / CBM / 天</small></h2>
+              <div id="storage-inputs" class="grid"></div>
+              <p class="hint">按库龄分段计费，最后一档持续至出库。</p>
+            </section>
+            <section id="services" aria-labelledby="tab-services" hidden>
+              <h2>入库及增值服务 <small>RM / 件</small></h2>
+              <div id="service-inputs" class="grid"></div>
+            </section>
+            <section id="content" aria-labelledby="tab-content" hidden>
+              <label for="title">页面标题</label>
+              <input id="title" maxlength="60" required>
+              <label for="announcement">公告 <small>选填，留空则不显示</small></label>
+              <textarea id="announcement" maxlength="300" rows="3" placeholder="输入要在客户页面展示的公告"></textarea>
+              <label for="notes">计费说明 <small>每行一条，最多 20 条</small></label>
+              <textarea id="notes" maxlength="2000" rows="9" required></textarea>
+              <p class="hint">使用 {重量上限} 自动显示大件上限及单位，使用 {免费天数} 自动显示免费天数的数值。</p>
+            </section>
+          </fieldset>
+          <div class="editor-foot">
+            <p id="form-error" role="alert" class="error"></p>
+            <div class="row"><span id="draft-state" role="status"></span><button id="discard" disabled>撤销更改</button></div>
+            <div id="pending"></div>
+          </div>
+        </div>
+        <aside id="preview-panel" class="card preview-panel" aria-labelledby="preview-heading">
+          <h2 id="preview-heading"><svg aria-hidden="true"><use href="#eye"/></svg>客户页面预览</h2>
+          <div class="preview-body">
+            <h3 id="preview-title"></h3>
+            <p id="preview-announcement" hidden></p>
+            <div class="row"><h3>出库综合收费</h3><small>RM / 包裹</small></div>
+            <div class="frame"><table id="preview" aria-label="出库综合收费预览"><thead></thead><tbody></tbody></table></div>
+            <p class="hint" id="preview-note">蓝色数字为本次调整的价格。</p>
+            <div id="preview-extra"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="history-dialog" aria-labelledby="history-heading">
+    <div class="row dialog-head">
+      <h2 id="history-heading">历史版本</h2>
+      <button aria-label="关闭历史版本" id="close-history"><svg aria-hidden="true"><use href="#x"/></svg></button>
+    </div>
+    <div id="versions"></div>
+  </dialog>
+  <dialog id="restore-dialog" aria-labelledby="restore-heading">
+    <h2 id="restore-heading">恢复并发布</h2>
+    <p id="restore-message"></p>
+    <div id="restore-changes"></div>
+    <p class="error" id="restore-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="secondary" id="cancel-restore">取消</button>
+      <button class="primary" id="confirm-restore">确认恢复</button>
+    </div>
+  </dialog>
+  <dialog id="password-dialog" aria-labelledby="password-heading">
+    <h2 id="password-heading">修改管理员密码</h2>
+    <form method="post" id="password-form">
+      <label for="current-password">当前密码</label>
+      <input type="password" id="current-password" maxlength="128" autocomplete="current-password" required>
+      <label for="new-password">新密码 <small>12 至 128 个字符</small></label>
+      <input type="password" id="new-password" minlength="12" maxlength="128" autocomplete="new-password" required>
+      <label for="repeat-password">确认新密码</label>
+      <input type="password" id="repeat-password" minlength="12" maxlength="128" autocomplete="new-password" required>
+      <p id="password-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="secondary" id="cancel-password" type="button">取消</button>
+        <button class="primary" id="save-password">修改并退出</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
