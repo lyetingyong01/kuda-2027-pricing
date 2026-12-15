@@ -100,3 +100,20 @@ export function money(cents) {
   const amount = safeCents(cents);
   return Math.floor(amount / 100).toLocaleString('en-US') + '.' + String(amount % 100).padStart(2, '0');
 }
+
+// 欧洲央行 2026-12-14 欧元参考汇率，7.1966 CNY / 4.4887 MYR。
+// 仅在更新费率时查阅 https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+export const CNY_REFERENCE = { rate: '1.6033', date: '2026-12-14' };
+
+export function validRate(rate) {
+  return /^(?:\d{1,2}(?:\.\d{0,6})?|\.\d{1,6})$/.test(rate) && Number(rate) > 0;
+}
+
+// 直接使用马币分和十进制汇率换算。即使反复切换，也不从展示的两位小数反推金额。
+export function cnyMoney(cents, rate) {
+  if (!validRate(rate)) throw new RangeError('汇率须大于 0、小于 100，最多 6 位小数');
+  const [whole, fraction = ''] = String(rate).split('.');
+  const scale = 10n ** BigInt(fraction.length);
+  const converted = (BigInt(safeCents(cents)) * BigInt(whole + fraction) + scale / 2n) / scale;
+  return (converted / 100n).toLocaleString('en-US') + '.' + String(converted % 100n).padStart(2, '0');
+}

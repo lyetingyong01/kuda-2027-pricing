@@ -1,10 +1,18 @@
-import { WEIGHTS, PACKS, SERVICES, TIERS, unitPrice, calculate, money } from './pricing.js';
+import { WEIGHTS, PACKS, SERVICES, TIERS, unitPrice, calculate, money, cnyMoney, validRate, CNY_REFERENCE } from './pricing.js';
 
 const $ = id => document.getElementById(id);
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-const rm = cents => 'RM ' + money(cents);
+const pageURL = new URL(location.href);
+let useCNY = pageURL.searchParams.get('currency')?.toUpperCase() === 'CNY';
+let exchangeRate = CNY_REFERENCE.rate;
+const currencySymbol = () => useCNY ? '¥' : 'RM';
+const amount = cents => useCNY ? cnyMoney(cents, exchangeRate) : money(cents);
+const priceText = cents => currencySymbol() + ' ' + amount(cents);
+const rateSource = () => exchangeRate === CNY_REFERENCE.rate
+  ? '欧洲央行参考汇率 · ' + CNY_REFERENCE.date : '自定义汇率';
+const fxNote = '人民币按马币总额折算，单价与分项四舍五入后可能有尾差。';
 const number = value => Number(value).toLocaleString('en-US');
-const rate = cents => cents === 0 ? '<span class="free">免费</span>' : rm(cents);
+const rate = cents => cents === 0 ? '<span class="free">免费</span>' : priceText(cents);
 const interval = (from, to) => to === Infinity ? `第${from}天起` :
   from === to ? `第${from}天` : `第${from}–${to}天`;
 const packName = item => item.id === 'own' ? item.name : '含' + item.name;
@@ -21,11 +29,11 @@ function showRates() {
     `<th scope="col">${w.id} ${w.name}<small>${w.range}</small></th>`).join('') + '</tr>';
   $('packs').innerHTML = PACKS.map(p => `<tr>
     <th scope="row"><span class="pack-name"><svg viewBox="0 0 24 24" aria-hidden="true">${illustrations[p.id]}</svg>${packName(p)}</span></th>
-    ${WEIGHTS.map(w => `<td>${money(unitPrice(w.id, p.id))}</td>`).join('')}</tr>`).join('');
+    ${WEIGHTS.map(w => `<td>${amount(unitPrice(w.id, p.id))}</td>`).join('')}</tr>`).join('');
   const row = (name, price) => `<tr><th scope="row">${name}</th><td>${price}</td></tr>`;
   $('tiers').innerHTML = TIERS.map(t => row(interval(t.from, t.to), rate(t.rate))).join('');
   $('extras').innerHTML = row('卸货', rate(0)) +
-    SERVICES.map(s => row(s.name, rm(s.fee) + ' / 件')).join('') +
+    SERVICES.map(s => row(s.name, priceText(s.fee) + ' / 件')).join('') +
     row('多件商品附加费', rate(0)) + row('复杂组装及加工', '单独报价');
 }
 
@@ -107,25 +115,36 @@ function update() {
   $('error').hidden = true;
   $('copy').disabled = $('print').disabled = false;
   nodes.forEach((node,i) => {
-    node.querySelector('.unit-price').textContent = rm(fees.orders[i].unit);
-    node.querySelector('.subtotal').textContent = rm(fees.orders[i].subtotal);
+    node.querySelector('.unit-price').textContent = priceText(fees.orders[i].unit);
+    node.querySelector('.subtotal').textContent = priceText(fees.orders[i].subtotal);
   });
-  for (const key of feeKeys) $('fee-'+key).textContent = rm(fees[key]);
+  for (const key of feeKeys) $('fee-'+key).textContent = priceText(fees[key]);
   const extra = fees.shelf + fees.returns + fees.other;
-  $('service-fee').textContent = extra ? rm(extra) : '';
-  $('storage-fee').textContent = fees.storage ? rm(fees.storage) : '';
+  $('service-fee').textContent = extra ? priceText(extra) : '';
+  $('storage-fee').textContent = fees.storage ? priceText(fees.storage) : '';
   $('breakdown').innerHTML = Number(volume) > 0 ? fees.breakdown.map(t =>
-    `<div class="tier-row"><span>${interval(t.from,t.to)} · ${t.days} 天 × ${rm(t.rate)} / CBM</span><span>${rm(t.subtotal)}</span></div>`
+    `<div class="tier-row"><span>${interval(t.from,t.to)} · ${t.days} 天 · ${priceText(t.rate)} / CBM / 天</span><span>${priceText(t.subtotal)}</span></div>`
   ).join('') : '';
-  $('total').innerHTML = '<span>RM</span> ' + money(fees.total);
+  $('total').innerHTML = '<span>' + currencySymbol() + '</span> ' + amount(fees.total);
   makeQuote(fees, services, volume, age, days);
 }
 
 // 打印和剪贴板使用同一份明细，折叠状态不影响报价。
 function makeQuote(fees, services, volume, age, days) {
-  const lines = ['KUDA 快马海外仓｜2027年费用预估（MYR）'];
+  const code = useCNY ? '人民币 CNY' : 'MYR';
+  const lines = [`KUDA 快马海外仓｜2027年费用预估（${code}）`];
   const print = $('print-quote');
-  print.innerHTML = '<h2>费用预估明细（MYR）</h2>';
+  print.innerHTML = `<h2>费用预估明细（${code}）</h2>`;
+  if (useCNY) {
+    const info = `1 MYR = ${exchangeRate} CNY（${rateSource()}）`;
+    const note = document.createElement('div');
+    note.textContent = info;
+    const explanation = document.createElement('div');
+    explanation.textContent = fxNote;
+    note.append(explanation);
+    print.append(note);
+    lines.push(info, fxNote);
+  }
   function heading(text) {
     lines.push('', text);
     const node = document.createElement('h3');
@@ -133,7 +152,7 @@ function makeQuote(fees, services, volume, age, days) {
     print.append(node);
   }
   function row(label, cents, total = false) {
-    const price = rm(cents);
+    const price = priceText(cents);
     lines.push(label + '　' + price);
     const node = document.createElement('p');
     if (total) node.className = 'print-total';
@@ -144,19 +163,20 @@ function makeQuote(fees, services, volume, age, days) {
     node.append(name, amount);
     print.append(node);
   }
+  const unitText = cents => useCNY ? ' · 参考单价 ' + priceText(cents) : ' × ' + priceText(cents);
   heading('出库订单');
   fees.orders.forEach(({weight, pack, qty, unit, subtotal}, i) => {
     const w = WEIGHTS.find(w => w.id === weight);
     const p = PACKS.find(p => p.id === pack);
-    row(`${i+1}. ${w.id} ${w.name}（${w.range}） · ${packName(p)} · ${number(qty)} 单 × ${rm(unit)}`, subtotal);
+    row(`${i+1}. ${w.id} ${w.name}（${w.range}） · ${packName(p)} · ${number(qty)} 单${unitText(unit)}`, subtotal);
   });
   row('出库及包材费用', fees.outbound);
   heading('入库及增值服务');
-  for (const s of SERVICES) row(`${s.name} · ${number(services[s.id])} 件 × ${rm(s.fee)}`, services[s.id] * s.fee);
+  for (const s of SERVICES) row(`${s.name} · ${number(services[s.id])} 件${unitText(s.fee)}`, services[s.id] * s.fee);
   row('入库及增值服务合计', fees.shelf + fees.returns + fees.other);
   heading(`仓储费用 · ${volume} CBM · 当前库龄 ${age} 天 · 继续存放 ${days} 天`);
   if (Number(volume) > 0) {
-    for (const t of fees.breakdown) row(`${interval(t.from,t.to)} · ${t.days} 天 × ${rm(t.rate)} / CBM / 天`, t.subtotal);
+    for (const t of fees.breakdown) row(`${interval(t.from,t.to)} · ${t.days} 天${unitText(t.rate)} / CBM / 天`, t.subtotal);
   }
   row('仓储费用合计', fees.storage);
   row('预计总费用', fees.total, true);
@@ -179,6 +199,7 @@ function reset() {
 }
 $('calculator').addEventListener('input', event => {
   const field = event.target;
+  if (field.closest('.fx-editor')) return;
   if (field.matches('input')) {
     const decimal = field.id === 'volume';
     const original = field.value.trim().replace(/，/g, ',');
@@ -198,7 +219,7 @@ $('calculator').addEventListener('change', event => {
 });
 $('calculator').addEventListener('focusout', event => {
   const field = event.target;
-  if (!field.matches('input')) return;
+  if (!field.matches('input') || field.closest('.fx-editor')) return;
   const normalized = field.value.replace(/\.$/, '').replace(/^0+(?=\d)/,'').replace(/^\./,'0.');
   if (field.value !== normalized) {
     field.value = field.dataset.valid = normalized;
@@ -232,5 +253,75 @@ $('copy').addEventListener('click', async () => {
   notify('已复制报价明细');
 });
 $('print').addEventListener('click', () => window.print());
-showRates();
+// 手机端也能在费用明细旁直接切换币种和调整汇率。
+const summaryEditor = document.querySelector('.fx-editor').cloneNode(true);
+summaryEditor.querySelector('input').id = 'summary-rate';
+summaryEditor.querySelector('button').id = 'summary-restore';
+$('summary-fx').append(summaryEditor);
+const rateInputs = [$('exchange-rate'), $('summary-rate')];
+
+function refreshCurrency(editing = null) {
+  $('currency-myr').setAttribute('aria-pressed', String(!useCNY));
+  $('currency-cny').setAttribute('aria-pressed', String(useCNY));
+  $('toggle-currency').querySelector('span').textContent = useCNY ? '切换为马币' : '切换为人民币';
+  document.querySelector('.fx-strip').hidden = !useCNY;
+  $('summary-fx').hidden = $('fx-note').hidden = !useCNY;
+  $('rate-source').textContent = rateSource() + ' · 可自行调整';
+  $('fx-note').textContent = rateSource() + '。' + fxNote;
+  document.querySelectorAll('.currency-unit').forEach(el => el.textContent = useCNY ? 'CNY' : 'RM');
+  for (const field of rateInputs) {
+    if (field !== editing) field.value = exchangeRate;
+  }
+  showRates();
+  update();
+}
+
+function changeCurrency(cny) {
+  useCNY = cny;
+  refreshCurrency();
+  const url = new URL(location.href);
+  if (cny) url.searchParams.set('currency', 'CNY');
+  else url.searchParams.delete('currency');
+  history.replaceState(history.state, '', url);
+}
+$('currency-myr').addEventListener('click', () => changeCurrency(false));
+$('currency-cny').addEventListener('click', () => changeCurrency(true));
+$('toggle-currency').addEventListener('click', () => changeCurrency(!useCNY));
+
+for (const field of rateInputs) {
+  let savedRate;
+  field.addEventListener('focus', () => { savedRate = exchangeRate; });
+  field.addEventListener('input', () => {
+    const value = field.value.trim();
+    field.setAttribute('aria-invalid', String(!validRate(value)));
+    if (validRate(value)) {
+      exchangeRate = String(Number(value));
+      refreshCurrency(field);
+    }
+  });
+  field.addEventListener('blur', () => {
+    if (!validRate(field.value.trim())) {
+      exchangeRate = savedRate || CNY_REFERENCE.rate;
+      notify('汇率须大于 0、小于 100，最多 6 位小数。已恢复原值。');
+    }
+    field.removeAttribute('aria-invalid');
+    refreshCurrency();
+  });
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Enter') field.blur();
+    if (event.key === 'Escape') {
+      exchangeRate = field.value = savedRate;
+      field.blur();
+    }
+  });
+}
+for (const button of document.querySelectorAll('.fx-editor button')) {
+  button.addEventListener('click', () => {
+    exchangeRate = CNY_REFERENCE.rate;
+    refreshCurrency();
+    notify('已恢复参考汇率');
+  });
+}
+
 reset();
+refreshCurrency();

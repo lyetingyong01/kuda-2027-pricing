@@ -1,7 +1,7 @@
 // 在项目根目录执行 node --test tests/pricing.mjs（Node.js 22.7+）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, money, unitPrice } from '../public/pricing.js';
+import { calculate, money, unitPrice, cnyMoney, validRate, CNY_REFERENCE } from '../public/pricing.js';
 
 const order = (weight, pack, qty) => ({ weight, pack, qty });
 
@@ -91,4 +91,19 @@ test('拒绝无效数量、天数、费率、体积及超出精度上限的合�
   assert.throws(() => unitPrice('XL', 'bag'), RangeError);
   assert.throws(() => unitPrice('M', 'bag+wrap'), RangeError);
   assert.throws(() => calculate({ volume: '999999999', days: 999999999 }), RangeError);
+});
+
+test('人民币汇率校验与整数分换算', () => {
+  assert.equal(validRate(CNY_REFERENCE.rate), true);
+  for (const value of ['0', '0.0', '-2', '1,2', '', '1e3', '100', '1.1234567', 'NaN']) {
+    assert.equal(validRate(value), false);
+    assert.throws(() => cnyMoney(100, value), RangeError);
+  }
+  assert.equal(cnyMoney(1, '1.5'), '0.02');
+  assert.equal(cnyMoney(80, '1.6033'), '1.28');
+  assert.equal(cnyMoney(80000, '1.6033'), '1,282.64');
+  assert.equal(cnyMoney(410000, '1.6'), '6,560.00');
+  assert.equal(cnyMoney(1500, '1.6'), '24.00');
+  assert.equal(cnyMoney(0, '1.6'), '0.00');
+  assert.equal(cnyMoney(Number.MAX_SAFE_INTEGER, '2'), '180,143,985,094,819.82');
 });

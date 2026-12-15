@@ -36,6 +36,19 @@
         <li><svg><use href="#calendar"/></svg>首30天免仓储费</li>
         <li><svg><use href="#boxes"/></svg>不限商品件数</li>
       </ul>
+      <div class="currency-switch" role="group" aria-label="切换计价币种">
+        <button type="button" id="currency-myr" aria-pressed="true">马币 MYR</button>
+        <button type="button" id="currency-cny" aria-pressed="false">人民币 CNY</button>
+      </div>
+    </div>
+    <div class="fx-strip" hidden>
+      <div class="wrap fx-wrap">
+        <div class="fx-editor">
+          <label>1 MYR = <input type="text" autocomplete="off" aria-label="每马币折合人民币" inputmode="decimal" id="exchange-rate"> CNY</label>
+          <button id="restore-rate" type="button">恢复参考汇率</button>
+        </div>
+        <span id="rate-source"></span>
+      </div>
     </div>
   </header>
   <noscript>请启用浏览器的 JavaScript 功能，以查看价目表并计算费用。</noscript>
@@ -44,7 +57,7 @@
       <section aria-labelledby="dispatch-title">
         <div class="section-heading">
           <h2 id="dispatch-title"><svg><use href="#box"/></svg>出库综合收费</h2>
-          <div class="rate-caption"><span>RM / 包裹</span><a href="#calculator">去计费<svg><use href="#down"/></svg></a></div>
+          <div class="rate-caption"><span><span class="currency-unit">RM</span> / 包裹</span><a href="#calculator">去计费<svg><use href="#down"/></svg></a></div>
         </div>
         <div class="table-frame"><table class="rate-table" aria-labelledby="dispatch-title">
           <thead id="weights"></thead><tbody id="packs"></tbody>
@@ -54,7 +67,7 @@
       <section aria-labelledby="storage-title">
         <div class="section-heading">
           <h2 id="storage-title"><svg><use href="#warehouse"/></svg>仓储收费</h2>
-          <span>RM / CBM / 天</span>
+          <span><span class="currency-unit">RM</span> / CBM / 天</span>
         </div>
         <div class="table-frame"><table aria-labelledby="storage-title">
           <thead><tr><th scope="col">库龄</th><th scope="col">每立方米每日收费</th></tr></thead>
@@ -65,7 +78,7 @@
       <section aria-labelledby="service-title">
         <div class="section-heading">
           <h2 id="service-title"><svg><use href="#service"/></svg>入库及增值服务</h2>
-          <span>RM / 件</span>
+          <span><span class="currency-unit">RM</span> / 件</span>
         </div>
         <div class="table-frame"><table aria-labelledby="service-title">
           <thead><tr><th scope="col">服务项目</th><th scope="col">收费标准</th></tr></thead>
@@ -90,7 +103,11 @@
         </details>
       </div>
       <div class="summary">
-        <h3>费用明细</h3>
+        <div class="summary-title">
+          <h3>费用明细</h3>
+          <button type="button" id="toggle-currency"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span>切换为人民币</span></button>
+        </div>
+        <div id="summary-fx" hidden></div>
         <dl>
           <div><dt>出库及包材费用</dt><dd id="fee-outbound"></dd></div>
           <div><dt>上架费用</dt><dd id="fee-shelf"></dd></div>
@@ -99,6 +116,7 @@
           <div><dt>仓储费用</dt><dd id="fee-storage"></dd></div>
         </dl>
         <div class="sum" aria-live="polite" aria-atomic="true"><h3>预计总费用</h3><strong id="total"></strong></div>
+        <p id="fx-note" hidden></p>
       </div>
       <p id="error" role="alert" hidden></p>
       <div class="actions">
@@ -112,7 +130,7 @@
   <footer class="wrap">
     <h2>计费说明</h2>
     <ul>
-      <li>所有费用均以马币 MYR 计算。</li>
+      <li>所有费用均以马币 MYR 计算，人民币金额仅供参考。</li>
       <li>按打包完成后的实际包裹重量计费。</li>
       <li>超过2kg的包裹单独报价。</li>
       <li>不限制单个包裹内的商品件数。</li>

@@ -250,3 +250,48 @@ dialog textarea {width: 100%; height: 45vh; margin: 12px 0}
 @media screen and (min-width: 960px) and (min-height: 855px) {
   #calculator {position: sticky; top: 16px}
 }
+
+/* 币种与参考汇率 */
+.currency-switch {display: flex; flex: none; background: var(--tint); border: 1px solid var(--line); border-radius: 10px; padding: 3px}
+.currency-switch button {min-height: 36px; padding-inline: 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #39516e}
+.currency-switch [aria-pressed="true"] {color: white; background: var(--brand); font-weight: 600}
+.fx-strip {background: #f5f9ff; border-top: 1px solid var(--line)}
+.fx-wrap,.fx-editor,.fx-editor label,.summary-title {display: flex; align-items: center; gap: 10px}
+.fx-wrap,.summary-title {justify-content: space-between}
+.fx-wrap {padding-block: 9px; flex-wrap: wrap}
+.fx-editor label {color: var(--ink); font-weight: 500; gap: 7px; white-space: nowrap}
+.fx-editor input {width: 97px; padding: 5px 6px; font-size: 16px; height: 36px; text-align: center}
+.fx-editor input[aria-invalid=true] {border-color: #ad3521}
+.fx-editor button,#toggle-currency {font-size: 13px; font-weight: 500; min-height: 34px}
+#rate-source,#fx-note {color: var(--muted); font-size: 13px}
+#fx-note {line-height: 1.6; margin-top: 10px; font-size: 12px}
+#summary-fx {margin-top: 10px}
+@media screen and (min-width: 960px) and (max-width: 1300px) {
+  .masthead {gap: 18px}
+  .perks li+li {margin-left: 12px; padding-left: 12px}
+  .title {padding-left: 18px}
+  .currency-switch button {padding-inline: 10px; font-size: 13px}
+}
+@media screen and (min-width: 960px) and (max-width: 1120px) {
+  .masthead {display: grid; grid-template-columns: auto 1fr auto; gap: 10px 20px; padding-block: 18px}
+  .brand,.title {grid-row: 1 / 3}
+  .perks {grid-column: 3; grid-row: 2}
+  .currency-switch {grid-column: 3; grid-row: 1; justify-self: end}
+}
+@media screen and (max-width: 959px) {
+  .masthead {row-gap: 13px}
+  .currency-switch {width: 100%; max-width: 430px}
+  .currency-switch button {flex: 1}
+  .fx-wrap {justify-content: center; gap: 6px 20px}
+}
+@media screen and (max-width: 580px) {
+  .fx-editor {gap: 8px; flex-wrap: wrap; justify-content: space-between}
+  .fx-editor label {font-size: 13px; gap: 5px}
+  .fx-editor button,#rate-source {font-size: 12px}
+  .fx-editor input {width: 94px}
+  .currency-switch button {min-height: 35px}
+  .fx-wrap {padding-block: 10px}
+}
+@media print {
+  .currency-switch,.fx-strip {display: none}
+}

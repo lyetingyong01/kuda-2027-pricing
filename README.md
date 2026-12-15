@@ -13,6 +13,14 @@
 
 页面价目表、计费器、复制及打印共用上述数据。调整价格后同步检查测试中的预期金额、页脚及免费政策文案。
 
+## 人民币参考换算
+
+默认显示马币，也可用 [人民币链接](https://yongwarehouse.com/?currency=CNY) 直接打开人民币视图。切换保留订单与当前页面内的自定义汇率。网址只记录币种，刷新后自定义汇率恢复为内置参考值。
+
+`public/pricing.js` 中的 `CNY_REFERENCE` 存放参考日期与每马币对应的人民币金额。更新时，取[欧洲央行每日欧元参考汇率](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml)的 CNY 除以 MYR，保留四位小数，并一并更新日期。页面本身不访问汇率服务。顾客可输入大于 0、小于 100 的自定义汇率，最多六位小数。
+
+所有收费项目先按原马币费率计价，再将合计直接折算成人民币。分项与单价独立保留两位小数，可能存在尾差。
+
 ## 开发和验证
 
 无需构建或安装网站依赖。在仓库根目录启动静态服务器，再打开 http://127.0.0.1:3000/ 。
@@ -26,6 +34,7 @@ python3 -m http.server 3000 --directory public --bind 127.0.0.1
 ```sh
 node --test tests/pricing.mjs
 python3 tests/browser.py http://127.0.0.1:3000/ --artifacts ../qa
+python3 tests/currency.py http://127.0.0.1:3000/
 ```
 
 ## 发布
