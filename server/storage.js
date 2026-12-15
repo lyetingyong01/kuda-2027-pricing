@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
 
 // 预览与生产有独立的服务端密钥、对象路径和管理员凭证。
 export function store() {
@@ -12,9 +12,21 @@ export function store() {
   const file = 'kuda/' + scope + '/ledger-v1.bin';
 
   return {
-    async read() {
+    async read(forWrite = false) {
+      // 写操作先取存储 API 的版本号，再读最新数据。下载响应的 ETag 可能带 HTTP 引号。
+      // 如果两次请求之间发生更新，下方的 ifMatch 仍会阻止覆盖。
+      let meta;
+      if (forWrite) {
+        try { meta = await head(file); }
+        catch (error) {
+          if (error instanceof BlobNotFoundError) return null;
+          throw error;
+        }
+        if (!meta.etag) throw new Error('Missing write precondition');
+      }
       const result = await get(file, { access: 'private', useCache: false });
-      if (result === null) return null;
+      if (result === null && !meta) return null;
+      if (result === null) throw new Error('Missing record');
       if (result.statusCode !== 200 || !result.blob.etag) throw new Error('Invalid read');
       const payload = Buffer.from(await new Response(result.stream).arrayBuffer());
       const decrypt = createDecipheriv('aes-256-gcm', key, payload.subarray(0, 12));
@@ -23,7 +35,7 @@ export function store() {
       const plain = Buffer.concat([decrypt.update(payload.subarray(28)), decrypt.final()]);
       const state = JSON.parse(plain.toString('utf8'));
       if (!state?.history?.length || !state.password?.digest) throw new Error('Invalid state');
-      return { state, etag: result.blob.etag };
+      return { state, etag: meta?.etag ?? result.blob.etag };
     },
     async write(state, etag) {
       const iv = randomBytes(12);

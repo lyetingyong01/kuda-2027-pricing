@@ -67,7 +67,7 @@ async function execute({ route, method, headers, body, secure = true, db, initia
   const sid = sessionId(headers, secure);
   if (action !== 'login' && !sid) return unauthorized();
 
-  const record = await db.read();
+  const record = await db.read(method === 'POST');
   let state = record?.state;
   const now = Date.now();
   const persist = () => db.write(state, record?.etag);
