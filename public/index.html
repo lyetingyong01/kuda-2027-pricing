@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027年收费标准与费用计算器｜KUDA 快马海外仓</title>
+  <meta name="description" content="马来西亚备货仓 · 电商一件代发。查看 KUDA 快马海外仓 2027 年出库、仓储与增值服务费率，按包裹重量、包材和实际库龄预估费用。">
+  <link rel="icon" href="horse.svg">
+  <link rel="canonical" href="https://yongwarehouse.com/">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m9-5-9 5-9-5m4.5-2.5 9 5v4"/></symbol>
+    <symbol id="truck" viewBox="0 0 24 24"><path d="M2 8V5h12v12H8m-5 0H2v-4m12-5h4l4 5v4h-1.5M14 17h2M1 10h6m-4 3h3"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.2" cy="17.5" r="2.2"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></symbol>
+    <symbol id="boxes" viewBox="0 0 24 24"><path d="M2 12h20v9H2zm10 0v9M7 12V3h10v9m-5-9v3m-5 6v3m10-3v3"/></symbol>
+    <symbol id="warehouse" viewBox="0 0 24 24"><path d="M2 21V8l10-5 10 5v13Zm5 0V11h10v10M7 14h10M7 17h10"/></symbol>
+    <symbol id="service" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M8 11h8m-8 5h6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.4"/></symbol>
+    <symbol id="calculator-icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 7h8m-8 4h.1m3.9 0h.1m3.9 0h.1M8 14.5h.1m3.9 0h.1m3.9 0V18m-8 0h.1m3.9 0h.1" stroke-width="2"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18m-16 0 1 15h12l1-15M9 6V3h6v3m-5 5v6m4-6v6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.8 8"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1"/></symbol>
+    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3a1 1 0 0 1-1-1v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7a1 1 0 0 1-1 1h-3M6 14h12v7H6zm12-3h.5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap masthead">
+      <div class="brand"><img src="horse.svg" alt="" width="66" height="55"><div><b>KUDA</b><strong>快马海外仓</strong></div></div>
+      <div class="title"><h1>2027年收费标准</h1><p>马来西亚备货仓 · 电商一件代发</p></div>
+      <ul class="perks">
+        <li><svg><use href="#truck"/></svg>免费卸货</li>
+        <li><svg><use href="#calendar"/></svg>首30天免仓储费</li>
+        <li><svg><use href="#boxes"/></svg>不限商品件数</li>
+      </ul>
+    </div>
+  </header>
+  <noscript>请启用浏览器的 JavaScript 功能，以查看价目表并计算费用。</noscript>
+  <main class="wrap">
+    <div id="prices">
+      <section aria-labelledby="dispatch-title">
+        <div class="section-heading">
+          <h2 id="dispatch-title"><svg><use href="#box"/></svg>出库综合收费</h2>
+          <div class="rate-caption"><span>RM / 包裹</span><a href="#calculator">去计费<svg><use href="#down"/></svg></a></div>
+        </div>
+        <div class="table-frame"><table class="rate-table" aria-labelledby="dispatch-title">
+          <thead id="weights"></thead><tbody id="packs"></tbody>
+        </table></div>
+        <div class="note"><svg><use href="#info"/></svg><p>包材单选，不叠加收费。气泡膜及气泡柱已含外层快递袋。<br>超过 2kg 的包裹单独报价。</p></div>
+      </section>
+      <section aria-labelledby="storage-title">
+        <div class="section-heading">
+          <h2 id="storage-title"><svg><use href="#warehouse"/></svg>仓储收费</h2>
+          <span>RM / CBM / 天</span>
+        </div>
+        <div class="table-frame"><table aria-labelledby="storage-title">
+          <thead><tr><th scope="col">库龄</th><th scope="col">每立方米每日收费</th></tr></thead>
+          <tbody id="tiers"></tbody>
+        </table></div>
+        <div class="note"><svg><use href="#info"/></svg><p>按实际库龄分段计费，首 30 天免费。</p></div>
+      </section>
+      <section aria-labelledby="service-title">
+        <div class="section-heading">
+          <h2 id="service-title"><svg><use href="#service"/></svg>入库及增值服务</h2>
+          <span>RM / 件</span>
+        </div>
+        <div class="table-frame"><table aria-labelledby="service-title">
+          <thead><tr><th scope="col">服务项目</th><th scope="col">收费标准</th></tr></thead>
+          <tbody id="extras"></tbody>
+        </table></div>
+      </section>
+    </div>
+    <section id="calculator" aria-labelledby="calc-title">
+      <div class="calc-banner"><h2 id="calc-title"><svg><use href="#calculator-icon"/></svg>费用计算器</h2></div>
+      <div class="form-body">
+        <div class="order-title"><h3>出库订单</h3><button id="add-order"><svg><use href="#plus"/></svg>添加订单组</button></div>
+        <div id="orders"></div>
+        <details id="services">
+          <summary><svg><use href="#service"/></svg>入库及增值服务<span id="service-fee"></span><svg class="chevron"><use href="#down"/></svg></summary>
+          <div class="fields" id="services-list"></div>
+        </details>
+        <details id="storage">
+          <summary><svg><use href="#warehouse"/></svg>仓储费用<span id="storage-fee"></span><svg class="chevron"><use href="#down"/></svg></summary>
+          <div class="fields" id="storage-list"></div>
+          <p class="hint">仅计算预计继续存放期间的费用，按库龄分段计费。</p>
+          <div id="breakdown"></div>
+        </details>
+      </div>
+      <div class="summary">
+        <h3>费用明细</h3>
+        <dl>
+          <div><dt>出库及包材费用</dt><dd id="fee-outbound"></dd></div>
+          <div><dt>上架费用</dt><dd id="fee-shelf"></dd></div>
+          <div><dt>退货费用</dt><dd id="fee-returns"></dd></div>
+          <div><dt>其他增值服务费用</dt><dd id="fee-other"></dd></div>
+          <div><dt>仓储费用</dt><dd id="fee-storage"></dd></div>
+        </dl>
+        <div class="sum" aria-live="polite" aria-atomic="true"><h3>预计总费用</h3><strong id="total"></strong></div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="reset"><svg><use href="#refresh"/></svg>重置计算</button>
+        <button id="copy"><svg><use href="#copy-icon"/></svg>复制报价明细</button>
+        <button id="print"><svg><use href="#printer"/></svg>打印 / 保存 PDF</button>
+      </div>
+    </section>
+  </main>
+  <div id="print-quote" class="wrap"></div>
+  <footer class="wrap">
+    <h2>计费说明</h2>
+    <ul>
+      <li>所有费用均以马币 MYR 计算。</li>
+      <li>按打包完成后的实际包裹重量计费。</li>
+      <li>超过2kg的包裹单独报价。</li>
+      <li>不限制单个包裹内的商品件数。</li>
+      <li>出库综合价不包含上架、仓储及运输费用。</li>
+      <li>换包装及简单装盒仅含人工费，额外包材另计。</li>
+      <li>本计算器仅供费用预估，最终以实际服务账单为准。</li>
+    </ul>
+  </footer>
+  <div id="toast" role="status"></div>
+  <dialog id="manual-copy"><h3>请手动复制报价明细</h3><textarea readonly aria-label="报价明细"></textarea><form method="dialog"><button>关闭</button></form></dialog>
+</body>
+</html>

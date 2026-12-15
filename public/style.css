@@ -1,0 +1,252 @@
+:root {
+  color-scheme: light;
+  --ink: #12294e;
+  --brand: #123e85;
+  --blue: #125ad7;
+  --text: #273b57;
+  --muted: #5f7087;
+  --line: #dce4ef;
+  --tint: #f0f5fc;
+  --pad: clamp(18px, 1.85vw, 28px);
+}
+* {box-sizing: border-box}
+body {
+  margin: 0; color: var(--text); background: white; font: 15px/1.5 "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%;
+}
+h1,h2,h3,p,ul,dl,dd {margin: 0}
+h1,h2,h3 {color: var(--ink); line-height: 1.35}
+h1 {font-size: clamp(24px,2.15vw,31px); letter-spacing: .015em}
+h2,h3,button,summary,.note,.perks li {display: flex; align-items: center; gap: 10px}
+h2 {font-size: 21px}
+h3,summary {font-size: 17px; color: var(--ink); font-weight: 700}
+svg {width: 1.18em; height: 1.18em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.85; flex: none}
+.symbols {position: absolute; width: 0; height: 0}
+.wrap {width: min(90%,1280px); margin-inline: auto}
+header {border-bottom: 1px solid var(--line)}
+.masthead, .brand, .perks, .section-heading, .order-title, .group-title, .sum, dl>div, .line-amount, .tier-row {display:flex; align-items:center; justify-content:space-between}
+.masthead {padding-block: 27px; justify-content: flex-start; gap: 31px}
+.brand {gap: 5px; color: #0d326e}
+.brand img {width: 68px; height: auto}
+.brand b,.brand strong {display: block; line-height: 1}
+.brand b {font-size: 34px; font-weight: 1000; font-style: italic; letter-spacing: -1.8px; transform: scaleX(1.06); -webkit-text-stroke: .6px}
+.brand strong {font-size: 17px; letter-spacing: 2px; margin-top: 5px}
+.title {padding-left: 31px; position: relative}
+.title::before {position: absolute; content: ""; left:0; top: 8%; bottom: 8%; width: 1px; background: #ccd7e6}
+.title p {font-size: 15px; color: var(--muted); margin-top: 4px; letter-spacing: .04em}
+.perks {padding: 0; list-style: none; margin-left: auto; color: #19365d; font-weight: 500}
+.perks li {line-height: 1.3; gap: 8px; white-space: nowrap}
+.perks li+li {margin-left: 22px; padding-left: 22px; border-left: 1px solid #d4deec}
+.perks svg, #prices h2 svg, summary svg {color: var(--blue)}
+.perks svg {width: 22px; height: 22px}
+main {display: grid; grid-template-columns: minmax(0,55fr) minmax(0,45fr); gap: clamp(24px, 3vw, 44px); align-items: start; padding-block: 32px 40px}
+#prices section+section {margin-top: 28px}
+.section-heading {margin: 0 0 14px}
+.section-heading span {font-size: 14px; color: var(--muted)}
+.table-frame {border: 1px solid var(--line); border-radius: 11px; overflow: hidden}
+table {border-collapse: collapse; width: 100%; text-align: right; line-height: 1.4}
+th,td {padding: 10px 22px; font-weight: 400}
+tr>:first-child {text-align: left}
+td {font-weight: 500; color: #182f50}
+thead {background: var(--tint); color: #243f68}
+thead th {font-weight: 600; font-size: 14px}
+tbody tr {border-top: 1px solid #e4eaf2}
+.rate-table {table-layout: fixed}
+.rate-table thead th {padding-block: 12px; font-size: 15px}
+.rate-table th:first-child {width: 30%}
+.rate-table small {display: block; font-size: 12px; font-weight: 400; color: #586f8f; margin-top: 2px; white-space: nowrap}
+.rate-table td {font-size: 16px; font-weight: 600}
+.rate-table tbody th {padding-block: 12px}
+.pack-name {display: flex; align-items: center; gap: 11px}
+.pack-name svg {width: 24px; height: 24px; stroke: #40658c; stroke-width: 1.45; fill: #ebf3ff}
+.free {color: #068054; font-size: 14px; font-weight: 600}
+.note {align-items: flex-start; color: var(--muted); margin: 12px 0 0; font-size: 13px; gap: 7px; line-height: 1.7}
+.note svg {margin-top: 3px; color: #50739e}
+#calculator {border: 1px solid #d6e0ee; border-radius: 15px; box-shadow: 0 5px 22px #1d417810, 0 1px 5px #1d417807; overflow: hidden; min-width: 0}
+.calc-banner {background: var(--brand) url('warehouse.svg') no-repeat right 3% bottom 55% / auto 94%; padding: 21px var(--pad)}
+.calc-banner h2 {color: #fff; font-size: 22px; gap: 11px}
+.calc-banner svg {width: 26px; height: 26px}
+.form-body {padding: 19px var(--pad) 0}
+button,input,select,textarea {font: inherit; color: inherit}
+button,select,summary {cursor: pointer; touch-action: manipulation}
+button {border: 0; background: transparent; font-weight: 600; color: var(--blue); padding: 0; gap: 6px; justify-content:center; font-size: 14px}
+button:disabled {cursor: default; opacity: .5}
+button:hover {color: #103f97}
+button:focus-visible,summary:focus-visible {outline: 3px solid #94bbff; outline-offset: 2px; border-radius: 4px}
+#add-order {padding: 6px 0 6px 10px; gap: 3px}
+#add-order svg {stroke-width: 2.2}
+.order {padding-block: 13px 21px}
+.order+.order {border-top: 1px dashed var(--line)}
+.group-title {margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--brand)}
+.remove-order {color: var(--muted); padding: 5px; font-size: 13px}
+.remove-order:hover {color: #bd2a2a}
+.order-fields,.fields {display: grid; gap: 13px; grid-template-columns: minmax(0,1.18fr) minmax(0,1fr) minmax(0,.95fr)}
+label {display: block; min-width: 0; font-size: 14px; color: #465a74}
+.control {display: flex; align-items: center; position: relative; margin-top: 7px}
+input,select {min-width: 0; width: 100%; height: 43px; background-color: white; border-radius: 7px; border: 1px solid #cbd6e5; padding: 0 12px; color: #192f4d; font-size: 15px; appearance: none; -webkit-appearance: none}
+input {text-align: right; padding-right: 34px}
+#volume {padding-right: 48px}
+.control>span,.control>svg {position: absolute; right: 11px; color: var(--muted); pointer-events: none; font-size: 13px}
+.control>svg {stroke-width: 2; color: #354960; width: 17px; height: 17px}
+select {padding-right: 30px}
+input:hover,select:hover {border-color: #8fa7c8}
+input:focus,select:focus {outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px #236ae51a}
+.line-amount {margin-top: 14px; padding: 12px 14px; background: #f1f6ff; border-radius: 7px; gap: 8px; flex-wrap: wrap; font-size: 14px; color: #435e83}
+.line-amount b {color: var(--blue); font-size: 15px; margin-left: 6px}
+details {border-top: 1px solid var(--line)}
+summary {list-style:none; font-size: 16px; gap: 9px; padding-block: 18px}
+summary::-webkit-details-marker {display: none}
+summary span {margin-left: auto; color: var(--blue); font-size: 14px}
+summary .chevron {color: var(--muted); stroke-width: 2; margin-left: 2px}
+[open] .chevron {transform: rotate(180deg)}
+.fields {gap: 14px; margin: 1px 0 19px; grid-template-columns: repeat(3,minmax(0,1fr))}
+.fields label {font-size: 13px}
+.hint,.tier-row {font-size: 13px; color: var(--muted); line-height: 1.8}
+#breakdown {margin-bottom: 18px}
+.tier-row {margin-top: 4px; flex-wrap: wrap}
+.summary {padding: 22px var(--pad) 20px; background: #f6f9fe; border-top: 1px solid var(--line)}
+dl {margin-block: 12px 16px}
+dl>div {padding-block: 5px; color: #4c607a; font-size: 14px; gap: 12px}
+dd {color: #233a58; font-size: 15px; font-weight: 500}
+.sum {gap: 8px; flex-wrap: wrap; padding-top: 17px; border-top: 1px dashed #c3d2e5}
+.sum h3 {font-size: 18px}
+#total {font-size: clamp(30px,2.6vw,38px); font-weight: 700; color: var(--blue); line-height: 1.18; letter-spacing: -.025em; margin-left: auto; overflow-wrap: anywhere}
+#total span {font-size: .62em; vertical-align: .06em; letter-spacing: 0}
+.actions {display: grid; grid-template-columns: auto 1fr 1fr; padding: 20px var(--pad); gap: 12px}
+.actions button {border-radius: 8px; min-height: 44px; white-space: nowrap}
+#reset {padding-right: 8px; color: #516785}
+#copy {background-color: var(--blue); color: white}
+#print {border: 1px solid #b6c7df; color: #204477}
+#reset:hover {color: var(--blue)}
+#copy:hover {background: #0b4bbd}
+#print:hover {background: #f3f7ff}
+footer {border-top: 1px solid var(--line); padding: 25px 0 38px}
+footer h2 {font-size: 16px}
+footer ul {line-height: 1.95; font-size: 13px; color: var(--muted); columns: 2; padding: 0; list-style: none; margin-top: 10px}
+footer li {break-inside: avoid; padding-left: 14px; position: relative}
+footer li::before {content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #8296af; left: 2px; top: .85em}
+#toast:not(:empty) {position: fixed; z-index: 5; bottom: 26px; left: 50%; transform: translateX(-50%); background: #102846; color: white; border-radius: 8px; padding: 12px 20px; width: max-content; max-width: 92%}
+#error {padding: 12px var(--pad) 0; color: #a31e16}
+dialog {border: 1px solid var(--line); border-radius: 12px; width: min(90%, 480px)}
+dialog textarea {width: 100%; height: 45vh; margin: 12px 0}
+#print-quote {display: none}
+@media (min-width: 960px) and (max-width: 1190px) {
+  .wrap {width: 94%}
+  .perks {font-size: 14px}
+  .perks li+li {margin-left: 12px; padding-left: 12px}
+  .masthead {gap: 20px}
+  .title {padding-left: 20px}
+  .actions {gap: 8px}
+  .actions button {font-size: 13px; gap: 4px}
+  #reset {padding: 0}
+  th,td {padding-inline: 16px}
+  .order-fields,.fields {gap: 9px}
+  .line-amount {padding-inline: 10px}
+  .line-amount b {margin-left: 3px}
+  .calc-banner {background-size: auto 80%}
+}
+@media (max-width: 959px) {
+  .wrap {width: min(92%,680px)}
+  main {grid-template-columns: minmax(0,1fr); gap: 26px; padding-block: 22px 28px}
+  .masthead {flex-wrap: wrap; justify-content: center; padding-block: 20px 14px; gap: 16px 24px}
+  .title {padding-left: 24px}
+  .perks {width: 100%; justify-content: space-evenly; font-size: 14px}
+  .perks li+li {padding-left: 0; margin: 0; border: 0}
+  footer ul {columns: 1}
+  #prices section+section {margin-top: 22px}
+}
+@media (max-width: 580px) {
+  :root {--pad: 15px}
+  body {font-size: 14px}
+  .wrap {width: calc(100% - 32px)}
+  .masthead {column-gap: 15px}
+  .brand {gap: 3px}
+  .brand img {width: 45px}
+  .brand b {font-size: 23px; letter-spacing: -1.2px}
+  .brand strong {font-size: 11.5px; letter-spacing: 1.4px; margin-top: 4px}
+  .title {padding-left: 15px}
+  h1 {font-size: 21px}
+  .title p {font-size: 11.5px; margin-top: 3px; letter-spacing: .02em}
+  .perks {font-size: 12px; justify-content: space-between}
+  .perks li {gap: 4px}
+  .perks svg {width: 17px; height: 17px}
+  .section-heading {margin-bottom: 11px}
+  .section-heading span {font-size: 12px}
+  h2 {font-size: 18px; gap: 7px}
+  .note {font-size: 12px; margin-top: 9px; gap: 5px}
+  th,td {padding: 9px 12px}
+  .rate-table thead th,thead th {font-size: 13px}
+  .rate-table thead th {padding-block: 9px}
+  .rate-table small {font-size: 10px}
+  .rate-table td,.rate-table th {padding-inline: 5px}
+  .rate-table th:first-child {width: 31%; padding-left: 9px}
+  .rate-table th:last-child,.rate-table td:last-child {padding-right: 10px}
+  .rate-table td {font-size: 14px}
+  .rate-table tbody th {padding-block: 10px; font-size: 13px}
+  .pack-name {gap: 5px}
+  .pack-name svg {width: 18px; height: 18px}
+  #calculator {border-radius: 12px}
+  .calc-banner {background-size: auto 80%; padding-block: 16px}
+  .calc-banner h2 {font-size: 19px; gap: 7px}
+  .calc-banner svg {width: 23px; height: 23px}
+  .form-body {padding-top: 13px}
+  .order-fields,.fields {gap: 8px}
+  .fields {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .order-fields {grid-template-columns: minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr)}
+  label {font-size: 13px}
+  .control>span,.control>svg {right: 6px}
+  input,select {font-size: 16px; padding-left: 7px; padding-right: 22px}
+  .line-amount {padding: 10px 9px; font-size: 12px; gap: 6px}
+  .line-amount b {font-size: 13px; margin-left: 2px}
+  .actions {grid-template-columns: 1fr 1fr; gap: 6px 9px; padding-block: 16px 6px}
+  #reset {grid-row: 2; grid-column: span 2; padding: 0}
+  .actions button {font-size: 13px}
+  #total {font-size: 30px}
+  .sum h3 {font-size: 16px}
+  footer {padding-block: 18px 25px}
+}
+@media (max-width: 360px) {
+  .wrap {width: calc(100% - 20px)}
+  .masthead {column-gap: 10px}
+  .title {padding-left: 10px}
+  .title p,.perks {font-size: 11px}
+  .pack-name svg {display: none}
+  .rate-table th:first-child {width: 27%}
+  .line-amount b {display: block}
+  .order-fields {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .order-fields label:last-child {grid-column: span 2}
+}
+@page {size: A4; margin: 14mm}
+@media print {
+  body {font-size: 10pt; color: #14253d}
+  .wrap {width: 100%}
+  main,.perks,#toast,dialog {display: none!important}
+  .masthead {padding: 0 0 15px; justify-content: flex-start; gap: 24px}
+  .brand img {width: 52px}
+  .brand b {font-size: 26px}
+  .brand strong {font-size: 13px}
+  h1 {font-size: 19pt}
+  .title {padding-left: 24px}
+  .title p {font-size: 10pt}
+  #print-quote {display: block}
+  #print-quote h2 {font-size: 15pt; margin: 15px 0}
+  #print-quote h3 {font-size: 11pt; margin: 15px 0 5px; break-after: avoid}
+  #print-quote p {display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); break-inside: avoid}
+  #print-quote b {white-space: nowrap}
+  #print-quote .print-total {font-size: 15pt; color: var(--brand); padding-block: 13px; font-weight: bold; border: 0}
+  footer {break-inside: avoid; padding: 14px 0 0}
+  footer h2 {font-size: 10pt}
+  footer ul {columns: 2; font-size: 8.5pt; margin-top: 7px; line-height: 1.7}
+}
+[hidden] {display: none!important}
+.rate-caption,.rate-caption a {display: flex; align-items: center}
+.rate-caption a {display: none; font-weight: 600; color: var(--blue); text-decoration: none; font-size: 13px; margin-left: 14px; padding: 6px 0}
+#calculator {scroll-margin-top: 12px}
+@media screen and (max-width: 959px) {
+  .rate-caption a {display: flex}
+  .rate-caption svg {margin-left: 2px}
+  summary span {text-align: right; max-width: 46%; overflow-wrap: anywhere}
+}
+@media screen and (min-width: 960px) and (min-height: 855px) {
+  #calculator {position: sticky; top: 16px}
+}
